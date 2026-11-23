@@ -21,6 +21,14 @@ ALLOWED_HOSTS = env.list("ALLOWED_HOSTS", default=["*"])
 
 CSRF_TRUSTED_ORIGINS = env.list("CSRF_TRUSTED_ORIGINS", default=[])
 
+# Behind a TLS-terminating proxy Django sees plain http, so build_absolute_uri()
+# emits http:// -- including the MCP OAuth discovery documents, whose "resource"
+# then won't match the https:// URL clients connect to, and they refuse it.
+# Set USE_X_FORWARDED_PROTO=true only when a proxy sets (and strips) the header;
+# off by default because the LAN setup above has no proxy.
+if env.bool("USE_X_FORWARDED_PROTO", default=False):
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+
 # Application definition
 
 INSTALLED_APPS = [
