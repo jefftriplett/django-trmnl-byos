@@ -11,9 +11,7 @@ pytestmark = pytest.mark.django_db
 
 
 def display(client, device, **headers):
-    return client.get(
-        "/api/display", HTTP_ID=device.mac_address, HTTP_ACCESS_TOKEN=device.api_key, **headers
-    ).json()
+    return client.get("/api/display", HTTP_ID=device.mac_address, HTTP_ACCESS_TOKEN=device.api_key, **headers).json()
 
 
 def test_setup_provisions_unknown_devices(client, playlist):
@@ -55,8 +53,7 @@ def test_display_rotates_playlist_and_records_telemetry(client, device, single, 
     first = fake_render(single, data=b"one")
     second = fake_render(fluid, data=b"two")
     bodies = [
-        display(client, device, HTTP_BATTERY_VOLTAGE="4.1", HTTP_RSSI="-69", HTTP_FW_VERSION="1.6.2")
-        for _ in range(3)
+        display(client, device, HTTP_BATTERY_VOLTAGE="4.1", HTTP_RSSI="-69", HTTP_FW_VERSION="1.6.2") for _ in range(3)
     ]
     assert [body["filename"] for body in bodies] == [first.filename, second.filename, first.filename]
     assert bodies[0]["image_url"] == f"http://testserver/api/images/{first.pk}.png"
@@ -154,7 +151,6 @@ def test_display_does_not_adopt_without_auto_provision(client):
     body = client.get("/api/display", HTTP_ID="12:34:56:78:9A:BC", HTTP_ACCESS_TOKEN="abc").json()
     assert body["status"] == 202
     assert not Device.objects.exists()
-
 
 
 def test_refresh_rate_is_always_an_integer(client, device, single):

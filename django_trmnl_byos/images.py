@@ -46,9 +46,7 @@ def _pack_png(indexes, bits, colour_type, palette=b""):
         # Pillow's palette packers write N-bit samples MSB-first, one padded row at a time.
         packed = Image.frombytes("P", indexes.size, indexes.tobytes()).tobytes("raw", f"P;{bits}")
     stride = (width * bits + 7) // 8
-    raw = b"".join(
-        b"\x00" + packed[row * stride : (row + 1) * stride] for row in range(height)
-    )
+    raw = b"".join(b"\x00" + packed[row * stride : (row + 1) * stride] for row in range(height))
     header = struct.pack(">IIBBBBB", width, height, bits, colour_type, 0, 0, 0)
     chunks = [_png_chunk(b"IHDR", header)]
     if palette:

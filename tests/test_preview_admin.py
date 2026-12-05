@@ -20,9 +20,7 @@ def test_preview_needs_staff(client, fluid):
     assert client.get("/trmnl/").status_code == 302
 
 
-@pytest.mark.parametrize(
-    "name", ["plugininstance", "dashboard", "playlist", "device", "render", "devicelog"]
-)
+@pytest.mark.parametrize("name", ["plugininstance", "dashboard", "playlist", "device", "render", "devicelog"])
 def test_admin_pages_load(admin_client, name, fluid, device):
     assert admin_client.get(reverse(f"admin:django_trmnl_byos_{name}_changelist")).status_code == 200
 
@@ -74,7 +72,7 @@ def test_device_page(admin_client, device, single, fluid):
     page = admin_client.get(f"/trmnl/devices/{device.pk}/")
     assert page.status_code == 200
     content = page.content.decode()
-    assert 'location.reload()' in content
+    assert "location.reload()" in content
     assert f"/api/images/{render.pk}.png" in content
     assert "not rendered yet" in content  # the fluid dashboard
     assert ">Next<" in content

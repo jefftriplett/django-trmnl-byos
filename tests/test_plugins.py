@@ -123,14 +123,24 @@ def test_weather_uses_coordinates_without_geocoding(monkeypatch):
     urls = []
     monkeypatch.setattr(
         "django_trmnl_byos.plugins.builtin.fetch_json",
-        lambda url, headers=None: urls.append(url)
-        or {
-            "current": {"temperature_2m": 50, "apparent_temperature": 48, "weather_code": 3, "wind_speed_10m": 3, "relative_humidity_2m": 60},
-            "daily": {"time": [], "temperature_2m_max": [], "temperature_2m_min": [], "weather_code": []},
-        },
+        lambda url, headers=None: (
+            urls.append(url)
+            or {
+                "current": {
+                    "temperature_2m": 50,
+                    "apparent_temperature": 48,
+                    "weather_code": 3,
+                    "wind_speed_10m": 3,
+                    "relative_humidity_2m": 60,
+                },
+                "daily": {"time": [], "temperature_2m_max": [], "temperature_2m_min": [], "weather_code": []},
+            }
+        ),
     )
     weather = PluginInstance.objects.create(
-        name="W", plugin="weather", settings={"latitude": 38.97, "longitude": -95.24, "label": "Office", "units": "celsius"}
+        name="W",
+        plugin="weather",
+        settings={"latitude": 38.97, "longitude": -95.24, "label": "Office", "units": "celsius"},
     )
     data = weather.get_plugin().fetch(weather)
     assert len(urls) == 1 and "geocoding" not in urls[0]

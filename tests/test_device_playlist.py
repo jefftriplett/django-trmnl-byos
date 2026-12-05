@@ -118,7 +118,13 @@ def test_logs_are_flattened_newest_first(admin_client, device):
         device=device,
         message={
             "logs": [
-                {"level": "error", "message": "first", "source_path": "src/bl.cpp", "source_line": 7, "wake_reason": "timer"},
+                {
+                    "level": "error",
+                    "message": "first",
+                    "source_path": "src/bl.cpp",
+                    "source_line": 7,
+                    "wake_reason": "timer",
+                },
                 {"level": "error", "message": "second failure", "source_path": "src/api.cpp", "source_line": 9},
             ]
         },

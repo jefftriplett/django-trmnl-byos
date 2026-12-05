@@ -22,9 +22,7 @@ def post(client, instance, payload):
 
 
 def test_get_returns_merge_variables(client, instance):
-    assert client.get(f"/api/custom_plugins/{instance.uuid}").json() == {
-        "merge_variables": instance.merge_variables
-    }
+    assert client.get(f"/api/custom_plugins/{instance.uuid}").json() == {"merge_variables": instance.merge_variables}
 
 
 def test_replace(client, instance):

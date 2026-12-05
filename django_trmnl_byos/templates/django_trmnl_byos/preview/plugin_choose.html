@@ -1,5 +1,7 @@
 {% extends "django_trmnl_byos/preview/base.html" %}
+
 {% block title %}New plugin · django-trmnl-byos{% endblock %}
+
 {% block content %}
   <p class="eyebrow mb-1">Plugins</p>
   <h2 class="mb-6 text-3xl font-bold tracking-tight">What should it show?</h2>
@@ -10,8 +12,8 @@
           <span class="text-lg font-bold group-hover:underline">{{ plugin.name }}</span>
           <span class="chip shrink-0">{% if plugin.polls %}Fetches data{% elif plugin.key == "markup" %}Webhook{% else %}Built in{% endif %}</span>
         </div>
-        <p class="text-sm text-muted">{{ plugin.description }}</p>
+        <p class="text-muted text-sm">{{ plugin.description }}</p>
       </a>
     {% endfor %}
   </div>
-{% endblock %}
+{% endblock content %}

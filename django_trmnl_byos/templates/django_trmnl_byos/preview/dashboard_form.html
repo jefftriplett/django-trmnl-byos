@@ -1,11 +1,13 @@
 {% extends "django_trmnl_byos/preview/base.html" %}
+
 {% block title %}{% if dashboard.pk %}{{ dashboard.name }}{% else %}New dashboard{% endif %} · django-trmnl-byos{% endblock %}
+
 {% block content %}
   <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
     <div>
       <p class="eyebrow mb-1"><a class="link" href="{% url 'django_trmnl_byos:preview-index' %}">Dashboards</a></p>
       <h2 class="text-3xl font-bold tracking-tight">{% if dashboard.pk %}{{ dashboard.name }}{% else %}New dashboard{% endif %}</h2>
-      <p class="mt-1 text-muted">A dashboard is one screen: a single plugin, or several arranged as a mashup.</p>
+      <p class="text-muted mt-1">A dashboard is one screen: a single plugin, or several arranged as a mashup.</p>
     </div>
     {% if dashboard.pk %}
       <div class="flex flex-wrap items-center gap-3">
@@ -35,23 +37,23 @@
           {% for option in layout_options %}
             <label class="cursor-pointer text-center">
               <input type="radio" name="layout" value="{{ option.value }}" data-slots="{{ option.cells|length }}" class="peer sr-only"{% if option.selected %} checked{% endif %}>
-              <span class="block border-2 border-line bg-white p-1.5 peer-checked:border-ink peer-checked:shadow-hard-sm peer-focus-visible:outline-2 peer-focus-visible:outline-ink">
+              <span class="border-line peer-checked:border-ink peer-checked:shadow-hard-sm peer-focus-visible:outline-ink block border-2 bg-white p-1.5 peer-focus-visible:outline-2">
                 <span class="grid aspect-[5/3] gap-1" style="grid-template-columns: repeat({{ option.grid }}, 1fr); grid-template-rows: repeat({{ option.grid }}, 1fr);">
-                  {% for cell in option.cells %}<span class="grid place-items-center bg-ink text-[10px] font-bold text-white" style="{{ cell.style }}">{{ cell.number }}</span>{% endfor %}
+                  {% for cell in option.cells %}<span class="bg-ink grid place-items-center text-[10px] font-bold text-white" style="{{ cell.style }}">{{ cell.number }}</span>{% endfor %}
                 </span>
               </span>
               <span class="mt-1 block text-xs font-semibold">{{ option.label }}</span>
             </label>
           {% endfor %}
         </div>
-        {% for error in form.layout.errors %}<p class="mt-2 text-sm text-danger">{{ error }}</p>{% endfor %}
+        {% for error in form.layout.errors %}<p class="text-danger mt-2 text-sm">{{ error }}</p>{% endfor %}
       </div>
     </section>
 
     <section class="card">
       <div class="card-title">
         Plugins
-        <span class="text-xs font-normal tracking-normal text-muted normal-case">
+        <span class="text-muted text-xs font-normal tracking-normal normal-case">
           <span class="group-data-[fluid=true]:hidden">Slot numbers match the layout picture.</span>
           <span class="group-data-[fluid=false]:hidden">Place each plugin on the 3×3 grid: start column/row, then how many columns/rows it spans.</span>
         </span>
@@ -76,10 +78,10 @@
                 <td class="min-w-48">
                   {% for hidden in cell.hidden_fields %}{{ hidden }}{% endfor %}
                   {{ cell.instance }}
-                  {% for error in cell.non_field_errors %}<p class="mt-1 text-sm text-danger">{{ error }}</p>{% endfor %}
-                  {% for error in cell.instance.errors %}<p class="mt-1 text-sm text-danger">{{ error }}</p>{% endfor %}
+                  {% for error in cell.non_field_errors %}<p class="text-danger mt-1 text-sm">{{ error }}</p>{% endfor %}
+                  {% for error in cell.instance.errors %}<p class="text-danger mt-1 text-sm">{{ error }}</p>{% endfor %}
                 </td>
-                <td class="group-data-[fluid=true]:hidden">{{ cell.position }}{% for error in cell.position.errors %}<p class="mt-1 text-sm text-danger">{{ error }}</p>{% endfor %}</td>
+                <td class="group-data-[fluid=true]:hidden">{{ cell.position }}{% for error in cell.position.errors %}<p class="text-danger mt-1 text-sm">{{ error }}</p>{% endfor %}</td>
                 <td class="group-data-[fluid=false]:hidden">{{ cell.col }}</td>
                 <td class="group-data-[fluid=false]:hidden">{{ cell.row }}</td>
                 <td class="group-data-[fluid=false]:hidden">{{ cell.col_span }}</td>
@@ -111,7 +113,7 @@
 
   {% if dashboard.pk %}
     <section class="card mt-10 inline-block">
-      <div class="card-title">Preview <span class="text-xs font-normal tracking-normal text-muted normal-case">TRMNL OG, 800×480 · saved version</span></div>
+      <div class="card-title">Preview <span class="text-muted text-xs font-normal tracking-normal normal-case">TRMNL OG, 800×480 · saved version</span></div>
       <div class="p-4">
         <iframe src="{{ preview_url }}" width="800" height="480" class="frame" title="Dashboard preview"></iframe>
       </div>
@@ -147,4 +149,4 @@
       update();
     })();
   </script>
-{% endblock %}
+{% endblock content %}

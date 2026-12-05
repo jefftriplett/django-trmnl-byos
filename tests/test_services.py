@@ -51,7 +51,12 @@ def test_render_targets_and_run_once(device, single, fluid):
     Device.objects.create(mac_address="11:22:33:44:55:66", playlist=device.playlist, profile="x")
     Device.objects.create(mac_address="11:22:33:44:55:77", playlist=device.playlist, enabled=False)
     assert render_targets() == sorted(
-        [(single.pk, "og", "landscape"), (fluid.pk, "og", "landscape"), (single.pk, "x", "landscape"), (fluid.pk, "x", "landscape")]
+        [
+            (single.pk, "og", "landscape"),
+            (fluid.pk, "og", "landscape"),
+            (single.pk, "x", "landscape"),
+            (fluid.pk, "x", "landscape"),
+        ]
     )
 
     class FakeRenderer:

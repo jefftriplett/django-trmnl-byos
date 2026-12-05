@@ -159,9 +159,12 @@ class WeatherPlugin(Plugin):
         params = {"name": name, "count": 10, "language": "en", "format": "json"}
         if settings.get("country_code"):
             params["countryCode"] = settings["country_code"]
-        results = fetch_json(
-            f"https://geocoding-api.open-meteo.com/v1/search?{urllib.parse.urlencode(params)}"
-        ).get("results") or []
+        results = (
+            fetch_json(f"https://geocoding-api.open-meteo.com/v1/search?{urllib.parse.urlencode(params)}").get(
+                "results"
+            )
+            or []
+        )
         if region:
             wanted = {region.lower(), US_STATES.get(region.upper(), "").lower()}
             results = [result for result in results if str(result.get("admin1", "")).lower() in wanted] or results
