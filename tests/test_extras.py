@@ -1,11 +1,14 @@
 import datetime
+import types
 import urllib.error
+import zoneinfo
 
 import pytest
 from django.core.exceptions import ValidationError
 from django.utils import timezone
 
 from django_trmnl_byos.models import PluginInstance
+from django_trmnl_byos.plugins import extras
 
 pytestmark = pytest.mark.django_db
 
@@ -23,6 +26,7 @@ def refresh(instance):
 
 
 # --- iCal ----------------------------------------------------------------
+
 
 def ics(today):
     monday = today - datetime.timedelta(days=today.weekday())
@@ -48,8 +52,30 @@ END:VCALENDAR
 """.encode()
 
 
+def freeze_now(monkeypatch, instant):
+    """Pin "now" for the plugins: both ``timezone.now()`` and ``datetime.datetime.now(tz)``."""
+
+    class Meta(type):
+        def __instancecheck__(cls, obj):
+            return isinstance(obj, datetime.datetime)
+
+    class FrozenDateTime(datetime.datetime, metaclass=Meta):
+        @classmethod
+        def now(cls, tz=None):
+            return instant.astimezone(tz) if tz else instant.replace(tzinfo=None)
+
+    frozen = types.SimpleNamespace(**vars(datetime))
+    frozen.datetime = FrozenDateTime
+    monkeypatch.setattr(extras, "datetime", frozen)
+    monkeypatch.setattr(timezone, "now", lambda: instant)
+
+
 def test_ical_expands_repeating_events(monkeypatch):
-    today = timezone.localdate(timezone=datetime.timezone(datetime.timedelta(hours=-5)))
+    # 05:30 UTC in winter is 23:30 the previous day in Chicago (CST, UTC-6), while a fixed
+    # UTC-5 offset already gives the next date. That mismatch made this test flaky.
+    freeze_now(monkeypatch, datetime.datetime(2026, 1, 14, 5, 30, tzinfo=datetime.UTC))
+    today = timezone.localdate(timezone=zoneinfo.ZoneInfo("America/Chicago"))
+    assert today == datetime.date(2026, 1, 13)
     monkeypatch.setattr("django_trmnl_byos.plugins.extras.fetch_bytes", lambda url, headers=None: ics(today))
     instance = PluginInstance.objects.create(
         name="Cal", plugin="ical", settings={"urls": ["webcal://example.com/cal.ics"], "days": 3, "timezone": "Central"}
@@ -102,6 +128,7 @@ def test_feed_rejects_non_feeds(monkeypatch):
 
 # --- Countdown -----------------------------------------------------------
 
+
 def test_countdown_orders_and_labels():
     today = timezone.localdate()
     instance = PluginInstance.objects.create(
@@ -127,6 +154,7 @@ def test_countdown_validates_dates():
 
 
 # --- GitHub --------------------------------------------------------------
+
 
 def test_github_repos(monkeypatch):
     calls = []
@@ -157,6 +185,7 @@ def test_github_validates_repo_names():
 
 # --- Website status ------------------------------------------------------
 
+
 def test_website_status(monkeypatch):
     def fake(url, headers=None):
         if "down" in url:
@@ -169,7 +198,13 @@ def test_website_status(monkeypatch):
     instance = PluginInstance.objects.create(
         name="Status",
         plugin="website_status",
-        settings={"sites": ["https://up.example.com/", {"name": "API", "url": "https://down.example.com"}, "https://broken.example.com"]},
+        settings={
+            "sites": [
+                "https://up.example.com/",
+                {"name": "API", "url": "https://down.example.com"},
+                "https://broken.example.com",
+            ]
+        },
     )
     sites = refresh(instance)["sites"]
     assert [site["up"] for site in sites] == [True, False, False]

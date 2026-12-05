@@ -1,11 +1,13 @@
 {% extends "django_trmnl_byos/preview/base.html" %}
+
 {% block title %}Plugins · django-trmnl-byos{% endblock %}
+
 {% block content %}
   <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
     <div>
       <p class="eyebrow mb-1">Plugins</p>
       <h2 class="text-3xl font-bold tracking-tight">Your plugins</h2>
-      <p class="mt-1 text-muted">Each is a configured source of content. Put them on screens from a dashboard.</p>
+      <p class="text-muted mt-1">Each is a configured source of content. Put them on screens from a dashboard.</p>
     </div>
     <a class="button button-primary" href="{% url 'django_trmnl_byos:editor-plugin-choose' %}">New plugin</a>
   </div>
@@ -30,4 +32,4 @@
       {% endfor %}
     </table>
   </div>
-{% endblock %}
+{% endblock content %}

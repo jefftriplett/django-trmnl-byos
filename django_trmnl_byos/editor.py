@@ -179,9 +179,7 @@ def plugin_edit(request, pk=None, plugin_key=None):
             "data_form": data_form,
             # Polling plugins fetch their own data; the rest are fed by hand or the webhook.
             "show_data": not plugin.polls,
-            "webhook_url": request.build_absolute_uri(
-                reverse("django_trmnl_byos:webhook", args=[instance.uuid])
-            )
+            "webhook_url": request.build_absolute_uri(reverse("django_trmnl_byos:webhook", args=[instance.uuid]))
             if instance.pk
             else "",
             "dashboards": sorted({cell.dashboard for cell in instance.cells.select_related("dashboard")}, key=str)

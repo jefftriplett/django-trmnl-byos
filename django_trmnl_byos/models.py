@@ -115,11 +115,7 @@ class Dashboard(models.Model):
         return timedelta(minutes=min(intervals)) if intervals else None
 
     def latest_render(self, profile_key, orientation="landscape"):
-        return (
-            self.renders.filter(profile=profile_key, orientation=orientation)
-            .order_by("-created_at")
-            .first()
-        )
+        return self.renders.filter(profile=profile_key, orientation=orientation).order_by("-created_at").first()
 
     def needs_render(self, profile_key, orientation="landscape", now=None):
         render = self.latest_render(profile_key, orientation)
@@ -138,9 +134,7 @@ class Dashboard(models.Model):
 class DashboardCell(models.Model):
     dashboard = models.ForeignKey(Dashboard, related_name="cells", on_delete=models.CASCADE)
     instance = models.ForeignKey(PluginInstance, related_name="cells", on_delete=models.CASCADE)
-    position = models.PositiveSmallIntegerField(
-        default=1, help_text="Slot number in a fixed layout, in markup order."
-    )
+    position = models.PositiveSmallIntegerField(default=1, help_text="Slot number in a fixed layout, in markup order.")
     col = models.PositiveSmallIntegerField(default=1, help_text="Fluid only: starting column (1-3).")
     row = models.PositiveSmallIntegerField(default=1, help_text="Fluid only: starting row (1-3).")
     col_span = models.PositiveSmallIntegerField(default=1, help_text="Fluid only: columns spanned.")
@@ -173,9 +167,7 @@ class DashboardCell(models.Model):
         else:
             slots = layouts.slot_count(self.dashboard.layout)
             if not 1 <= self.position <= slots:
-                raise ValidationError(
-                    {"position": f"The {self.dashboard.layout} layout has slots 1 to {slots}."}
-                )
+                raise ValidationError({"position": f"The {self.dashboard.layout} layout has slots 1 to {slots}."})
 
     def save(self, *args, **kwargs):
         super().save(*args, **kwargs)
@@ -190,9 +182,7 @@ class DashboardCell(models.Model):
 
 class Playlist(models.Model):
     name = models.CharField(max_length=100)
-    is_default = models.BooleanField(
-        default=False, help_text="New devices start on this playlist."
-    )
+    is_default = models.BooleanField(default=False, help_text="New devices start on this playlist.")
 
     class Meta:
         ordering = ["name"]
@@ -256,9 +246,7 @@ class Device(models.Model):
     friendly_id = models.CharField(max_length=6, unique=True, default=generate_friendly_id)
     profile = models.CharField(max_length=20, choices=PROFILE_CHOICES, default="og")
     orientation = models.CharField(max_length=10, choices=ORIENTATION_CHOICES, default="landscape")
-    playlist = models.ForeignKey(
-        Playlist, related_name="devices", null=True, blank=True, on_delete=models.SET_NULL
-    )
+    playlist = models.ForeignKey(Playlist, related_name="devices", null=True, blank=True, on_delete=models.SET_NULL)
     enabled = models.BooleanField(default=True)
     refresh_rate = models.PositiveIntegerField(default=900, help_text="Seconds between wake-ups.")
     playlist_position = models.PositiveIntegerField(default=0, editable=False)
@@ -334,9 +322,9 @@ class Render(models.Model):
     @classmethod
     def prune(cls, dashboard, profile, orientation):
         keep = conf.get("KEEP_RENDERS")
-        stale = cls.objects.filter(
-            dashboard=dashboard, profile=profile, orientation=orientation
-        ).order_by("-created_at")[keep:]
+        stale = cls.objects.filter(dashboard=dashboard, profile=profile, orientation=orientation).order_by(
+            "-created_at"
+        )[keep:]
         cls.objects.filter(pk__in=[render.pk for render in stale]).exclude(
             pk__in=Device.objects.exclude(last_render=None).values("last_render")
         ).delete()

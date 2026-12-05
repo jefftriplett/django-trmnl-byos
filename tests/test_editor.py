@@ -50,7 +50,11 @@ def test_editor_needs_staff(client):
 
 
 def test_create_fixed_dashboard(admin_client, message, clock, no_queue):
-    data = {"name": "Split", "layout": "1Lx1R", **cell_data([{"instance": message.pk, "position": 1}, {"instance": clock.pk, "position": 2}])}
+    data = {
+        "name": "Split",
+        "layout": "1Lx1R",
+        **cell_data([{"instance": message.pk, "position": 1}, {"instance": clock.pk, "position": 2}]),
+    }
     response = admin_client.post(reverse("django_trmnl_byos:editor-dashboard-new"), data)
     assert response.status_code == 302
     dashboard = Dashboard.objects.get(name="Split")
@@ -59,7 +63,11 @@ def test_create_fixed_dashboard(admin_client, message, clock, no_queue):
 
 
 def test_fixed_layout_slot_errors(admin_client, message, clock):
-    data = {"name": "Bad", "layout": "1Lx1R", **cell_data([{"instance": message.pk, "position": 1}, {"instance": clock.pk, "position": 1}])}
+    data = {
+        "name": "Bad",
+        "layout": "1Lx1R",
+        **cell_data([{"instance": message.pk, "position": 1}, {"instance": clock.pk, "position": 1}]),
+    }
     response = admin_client.post(reverse("django_trmnl_byos:editor-dashboard-new"), data)
     assert response.status_code == 200
     assert b"Slot 1 is already used" in response.content
@@ -83,12 +91,19 @@ def test_create_fluid_dashboard_and_reject_overlaps(admin_client, message, clock
     placements = [(c.col, c.row, c.col_span, c.row_span) for c in Dashboard.objects.get(name="Fluid").ordered_cells()]
     assert sorted(placements) == [(1, 1, 2, 3), (3, 1, 1, 1)]
 
-    bad = {**good, "name": "Clash", **cell_data([{"instance": message.pk, "col_span": 2}, {"instance": clock.pk, "col": 2}])}
+    bad = {
+        **good,
+        "name": "Clash",
+        **cell_data([{"instance": message.pk, "col_span": 2}, {"instance": clock.pk, "col": 2}]),
+    }
     response = admin_client.post(reverse("django_trmnl_byos:editor-dashboard-new"), bad)
     assert response.status_code == 200 and b"overlaps" in response.content
 
     off_grid = {**good, "name": "Off", **cell_data([{"instance": message.pk, "col": 3, "col_span": 2}])}
-    assert b"runs past the 3x3 grid" in admin_client.post(reverse("django_trmnl_byos:editor-dashboard-new"), off_grid).content
+    assert (
+        b"runs past the 3x3 grid"
+        in admin_client.post(reverse("django_trmnl_byos:editor-dashboard-new"), off_grid).content
+    )
 
 
 def test_edit_dashboard_removes_cleared_cells(admin_client, fluid, message):
@@ -142,7 +157,13 @@ def test_create_weather_plugin_with_typed_settings(admin_client):
 
 
 def test_plugin_settings_errors_are_shown(admin_client):
-    data = {"name": "W", "refresh_interval": 15, "settings-location": "66044", "settings-units": "kelvin", "settings-forecast_days": "5"}
+    data = {
+        "name": "W",
+        "refresh_interval": 15,
+        "settings-location": "66044",
+        "settings-units": "kelvin",
+        "settings-forecast_days": "5",
+    }
     response = admin_client.post(reverse("django_trmnl_byos:editor-plugin-new", args=["weather"]), data)
     assert response.status_code == 200
     assert b"Select a valid choice" in response.content
@@ -150,9 +171,20 @@ def test_plugin_settings_errors_are_shown(admin_client):
 
 
 def test_list_settings_use_json(admin_client):
-    data = {"name": "Repos", "refresh_interval": 15, "settings-repos": '["django/django", "jefftriplett/django-trmnl-byos"]', "settings-token": ""}
-    assert admin_client.post(reverse("django_trmnl_byos:editor-plugin-new", args=["github_repos"]), data).status_code == 302
-    assert PluginInstance.objects.get(name="Repos").settings["repos"] == ["django/django", "jefftriplett/django-trmnl-byos"]
+    data = {
+        "name": "Repos",
+        "refresh_interval": 15,
+        "settings-repos": '["django/django", "jefftriplett/django-trmnl-byos"]',
+        "settings-token": "",
+    }
+    assert (
+        admin_client.post(reverse("django_trmnl_byos:editor-plugin-new", args=["github_repos"]), data).status_code
+        == 302
+    )
+    assert PluginInstance.objects.get(name="Repos").settings["repos"] == [
+        "django/django",
+        "jefftriplett/django-trmnl-byos",
+    ]
 
 
 def test_edit_markup_plugin_data(admin_client, no_queue, single, message):

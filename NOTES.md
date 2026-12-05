@@ -319,7 +319,7 @@ in the Framework docs and release notes (3.1.x–3.3.x).
   instead, using container query units and responsive classes.
   - The `view--*` class still selects which of the plugin's four templates
     to render. A reasonable mapping from cell span to template: 3×3 or 2×2+
-    → full; wide (col-span > row-span) → half_horizontal; tall → 
+    → full; wide (col-span > row-span) → half_horizontal; tall →
     half_vertical; 1×1 → quadrant.
 - **Every cell gets a compact title bar**, whatever its size, and the
   layout shrinks to fit it.

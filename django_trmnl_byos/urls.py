@@ -1,6 +1,6 @@
 """Include at the site root: TRMNL firmware calls ``<base url>/api/display``.
 
-    path("", include("django_trmnl_byos.urls")),
+path("", include("django_trmnl_byos.urls")),
 """
 
 from django.urls import path, re_path

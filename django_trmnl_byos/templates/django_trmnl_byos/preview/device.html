@@ -1,5 +1,7 @@
 {% extends "django_trmnl_byos/preview/base.html" %}
+
 {% block title %}{{ device.name }} · django-trmnl-byos{% endblock %}
+
 {% block head %}
   <script>
     // Refresh every 30s to mirror the device, but not while someone is using a control.
@@ -8,7 +10,8 @@
       if (!document.hidden && !(active && active.closest("form"))) location.reload();
     }, 30000);
   </script>
-{% endblock %}
+{% endblock head %}
+
 {% block content %}
   <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
     <div>
@@ -23,7 +26,7 @@
         <span class="chip {% if online %}bg-ink text-white{% endif %}">{% if online %}Online{% else %}Offline{% endif %}</span>
       </div>
     </div>
-    <div class="flex items-center gap-4 text-sm text-muted">
+    <div class="text-muted flex items-center gap-4 text-sm">
       Refreshes every 30s
       <a class="button" href="{% url 'admin:django_trmnl_byos_device_change' device.pk %}">Edit device</a>
     </div>
@@ -32,7 +35,7 @@
   <div class="mb-10 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
     <section class="card">
       <div class="card-title">On the device now
-        {% if device.last_render %}<span class="text-xs font-normal tracking-normal text-muted normal-case">{{ device.last_render.dashboard }} · rendered {{ device.last_render.created_at|timesince }} ago</span>{% endif %}
+        {% if device.last_render %}<span class="text-muted text-xs font-normal tracking-normal normal-case">{{ device.last_render.dashboard }} · rendered {{ device.last_render.created_at|timesince }} ago</span>{% endif %}
       </div>
       <div class="p-4">
         {% if device.last_render %}
@@ -47,7 +50,7 @@
 
     <section class="card">
       <div class="card-title">Health</div>
-      <dl class="divide-y divide-line text-sm">
+      <dl class="divide-line divide-y text-sm">
         <div class="flex justify-between gap-4 px-4 py-2.5"><dt class="eyebrow">Last seen</dt><dd>{% if device.last_seen_at %}{{ device.last_seen_at|timesince }} ago{% else %}never{% endif %}</dd></div>
         <div class="flex justify-between gap-4 px-4 py-2.5"><dt class="eyebrow">Next wake</dt><dd>{% if next_wake %}{{ next_wake|time:"g:i:s A" }}{% else %}—{% endif %}</dd></div>
         <div class="flex justify-between gap-4 px-4 py-2.5"><dt class="eyebrow">Refresh</dt><dd>every {{ device.refresh_rate }}s</dd></div>
@@ -68,7 +71,7 @@
       <div>
         <h3 class="text-xl font-bold tracking-tight">Playlist</h3>
         {% if shared_with %}
-          <p class="mt-1 text-sm text-muted">
+          <p class="text-muted mt-1 text-sm">
             Shared with {% for other in shared_with %}{{ other.name }}{% if not forloop.last %}, {% endif %}{% endfor %}. Changes here affect {{ shared_with|length|pluralize:"it,them" }} too.
           </p>
         {% endif %}
@@ -94,7 +97,7 @@
     </div>
 
     {% if device.playlist %}
-      <p class="mb-4 text-sm text-muted">
+      <p class="text-muted mb-4 text-sm">
         <strong class="text-ink">Show next</strong> puts a dashboard on the device at its next check-in{% if next_wake %} (around {{ next_wake|time:"g:i A" }}){% endif %}, or right away if you press the device's button.
       </p>
       {% if items %}
@@ -103,9 +106,9 @@
             <article class="card flex flex-col {% if entry.next %}outline-2 outline-offset-4 outline-ink{% endif %}">
               <a href="{% url 'django_trmnl_byos:preview-dashboard' entry.item.dashboard.pk %}?profile={{ device.profile }}&orientation={{ device.orientation }}" class="block {% if not entry.item.enabled %}opacity-40{% elif not entry.active %}opacity-60{% endif %}">
                 {% if entry.render %}
-                  <img src="{% url 'django_trmnl_byos:image' entry.render.pk entry.render.extension %}" class="aspect-[5/3] w-full border-b border-ink bg-white object-contain" alt="">
+                  <img src="{% url 'django_trmnl_byos:image' entry.render.pk entry.render.extension %}" class="border-ink aspect-[5/3] w-full border-b bg-white object-contain" alt="">
                 {% else %}
-                  <div class="grid aspect-[5/3] place-items-center border-b border-ink bg-paper text-sm text-muted">not rendered yet</div>
+                  <div class="border-ink bg-paper text-muted grid aspect-[5/3] place-items-center border-b text-sm">not rendered yet</div>
                 {% endif %}
               </a>
               <div class="flex items-center justify-between gap-2 px-3 pt-2">
@@ -147,7 +150,7 @@
   </section>
 
   <section>
-    <h3 class="mb-4 text-xl font-bold tracking-tight">Recent logs <span class="text-base font-normal text-muted">· what the device reported</span></h3>
+    <h3 class="mb-4 text-xl font-bold tracking-tight">Recent logs <span class="text-muted text-base font-normal">· what the device reported</span></h3>
     <div class="card overflow-x-auto">
       <table class="data-table">
         <tr><th>Received</th><th>Level</th><th>Message</th><th>Source</th><th>Wake</th></tr>
@@ -157,7 +160,7 @@
             <td>{% if entry.level %}<span class="chip {% if entry.level == 'error' %}bg-ink text-white{% endif %}">{{ entry.level }}</span>{% endif %}</td>
             <td>
               {{ entry.message }}
-              <details class="mt-1 text-xs text-muted"><summary class="cursor-pointer">details</summary><code class="code">{{ entry.raw }}</code></details>
+              <details class="text-muted mt-1 text-xs"><summary class="cursor-pointer">details</summary><code class="code">{{ entry.raw }}</code></details>
             </td>
             <td class="font-mono text-xs whitespace-nowrap">{{ entry.source }}</td>
             <td class="text-xs whitespace-nowrap">{{ entry.wake_reason }}</td>
@@ -168,4 +171,4 @@
       </table>
     </div>
   </section>
-{% endblock %}
+{% endblock content %}

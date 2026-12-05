@@ -92,9 +92,7 @@ class Registry:
 
 registry = Registry()
 
-TEMPLATE_BLOCK = re.compile(
-    r"{%-?\s*template\s+(\w+)\s*-?%}(.*?){%-?\s*endtemplate\s*-?%}", re.DOTALL
-)
+TEMPLATE_BLOCK = re.compile(r"{%-?\s*template\s+(\w+)\s*-?%}(.*?){%-?\s*endtemplate\s*-?%}", re.DOTALL)
 
 
 def render_markup(source, context, engine="django", shared=""):

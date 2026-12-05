@@ -56,10 +56,7 @@ class PluginInstanceAdmin(admin.ModelAdmin):
         rows = format_html_join(
             "",
             "<tr><td><code>{}</code></td><td><code>{}</code></td><td>{}</td></tr>",
-            (
-                (key, json.dumps(value), plugin.help.get(key, ""))
-                for key, value in plugin.default_settings.items()
-            ),
+            ((key, json.dumps(value), plugin.help.get(key, "")) for key, value in plugin.default_settings.items()),
         )
         return format_html(
             "<p>{}</p><table><tr><th>Setting</th><th>Default</th><th>Meaning</th></tr>{}</table>",

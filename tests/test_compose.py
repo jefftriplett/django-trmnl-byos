@@ -30,7 +30,9 @@ def test_fluid_mashup_markup(fluid):
 
 
 def test_fixed_mashup_fills_empty_slots(message):
-    dashboard = Dashboard.objects.create(name="2x2", layout="2x2", backdrop=True, extra_screen_classes="screen--scale-xxsmall")
+    dashboard = Dashboard.objects.create(
+        name="2x2", layout="2x2", backdrop=True, extra_screen_classes="screen--scale-xxsmall"
+    )
     DashboardCell.objects.create(dashboard=dashboard, instance=message, position=2)
     html = compose(dashboard, "og")
     assert 'class="mashup mashup--2x2"' in html
@@ -48,9 +50,7 @@ def test_title_bar_can_be_hidden(message):
 def test_plugin_errors_render_in_the_cell():
     from django_trmnl_byos.models import PluginInstance
 
-    broken = PluginInstance.objects.create(
-        name="Broken", plugin="markup", settings={"markup": "{% if %}"}
-    )
+    broken = PluginInstance.objects.create(name="Broken", plugin="markup", settings={"markup": "{% if %}"})
     dashboard = Dashboard.objects.create(name="Oops", layout="1x1")
     DashboardCell.objects.create(dashboard=dashboard, instance=broken)
     html = compose(dashboard, "og")

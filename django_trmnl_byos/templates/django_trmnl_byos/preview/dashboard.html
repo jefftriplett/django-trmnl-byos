@@ -1,5 +1,7 @@
 {% extends "django_trmnl_byos/preview/base.html" %}
+
 {% block title %}{{ dashboard.name }} · django-trmnl-byos{% endblock %}
+
 {% block content %}
   <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
     <div>
@@ -45,22 +47,22 @@
     </section>
     <section class="card">
       <div class="card-title">Device image
-        {% if render %}<span class="text-xs font-normal tracking-normal text-muted normal-case">{{ render.created_at|timesince }} ago · {{ render.duration_ms }} ms</span>{% endif %}
+        {% if render %}<span class="text-muted text-xs font-normal tracking-normal normal-case">{{ render.created_at|timesince }} ago · {{ render.duration_ms }} ms</span>{% endif %}
       </div>
       <div class="p-4">
         {% if render %}
           <img src="{% url 'django_trmnl_byos:image' render.pk render.extension %}" width="{{ width }}" class="frame" alt="Rendered {{ dashboard.name }}">
         {% else %}
-          <div class="frame grid place-items-center text-muted" style="width: {{ width }}px; height: {{ height }}px;">Not rendered for this profile yet.</div>
+          <div class="frame text-muted grid place-items-center" style="width: {{ width }}px; height: {{ height }}px;">Not rendered for this profile yet.</div>
         {% endif %}
         <form method="post" action="{% url 'django_trmnl_byos:preview-render' dashboard.pk %}" class="mt-4 flex items-center gap-3">
           {% csrf_token %}
           <input type="hidden" name="profile" value="{{ profile.key }}">
           <input type="hidden" name="orientation" value="{{ orientation }}">
           <button type="submit" class="button button-primary">Render now</button>
-          {% if render %}<span class="font-mono text-xs text-muted">{{ render.filename }}</span>{% endif %}
+          {% if render %}<span class="text-muted font-mono text-xs">{{ render.filename }}</span>{% endif %}
         </form>
       </div>
     </section>
   </div>
-{% endblock %}
+{% endblock content %}

@@ -58,7 +58,6 @@ def test_cell_clean_checks_layout(message):
 def test_fixed_cell_view_size(message):
     dashboard = Dashboard.objects.create(name="1Lx2R", layout="1Lx2R")
     sizes = [
-        DashboardCell(dashboard=dashboard, instance=message, position=position).view_size()
-        for position in (1, 2, 3)
+        DashboardCell(dashboard=dashboard, instance=message, position=position).view_size() for position in (1, 2, 3)
     ]
     assert sizes == ["half_vertical", "quadrant", "quadrant"]
