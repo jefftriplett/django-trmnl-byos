@@ -185,3 +185,8 @@ MCP_AUTH_TOKEN = env.str("MCP_AUTH_TOKEN", default="")
 
 # The OAuth consent page asks staff to log in; this project's login is the admin's.
 LOGIN_URL = "admin:login"
+# Django's default (/accounts/profile/) is a 404 here; with no `next`, land on the admin.
+LOGIN_REDIRECT_URL = "admin:index"
+# A login form submitted twice (password-manager autofill, then Enter) would otherwise
+# end on a 403: the first POST signs in and rotates the CSRF token.
+CSRF_FAILURE_VIEW = "config.views.csrf_failure"
