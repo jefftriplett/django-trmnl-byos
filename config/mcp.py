@@ -1,4 +1,5 @@
-"""MCP server for this project, built on django-mcpz, routed at ``/mcp``.
+"""MCP server for this project, built on django-mcpz, routed at ``/mcp``
+(``/mcp/`` is an alias, see ``server_with_slash``).
 
 The tools live in the reusable app (``django_trmnl_byos.mcp_tools``); this module
 owns the server and who may use it. Every request needs a credential - there is
@@ -18,6 +19,7 @@ from http import HTTPStatus
 
 from django.conf import settings
 from django.http import HttpRequest, HttpResponse, JsonResponse
+from django.views.decorators.csrf import csrf_exempt
 from django_mcpz.oauth.auth import oauth_auth
 from django_mcpz.server import MCPServer
 
@@ -64,3 +66,19 @@ server = MCPServer(
     auth=mcp_auth,
 )
 register_tools(server)
+
+
+@csrf_exempt
+def server_with_slash(request: HttpRequest) -> HttpResponse:
+    """Serve ``/mcp/`` as an alias of ``/mcp``.
+
+    Some clients are configured with the trailing slash, and a POST can't follow a
+    redirect. The path is rewritten to the slashless form before calling ``server``,
+    so the resource URL that OAuth tokens are bound to, and the ``resource_metadata``
+    in the 401 challenge, match ``/mcp``. ``csrf_exempt`` matches the server itself:
+    the credential is the guard.
+    """
+    request.path = request.path.removesuffix("/")
+    request.path_info = request.path_info.removesuffix("/")
+    request.META["PATH_INFO"] = request.path_info
+    return server(request)
