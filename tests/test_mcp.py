@@ -5,7 +5,8 @@ import json
 import typing
 
 import pytest
-from django.urls import Resolver404, resolve
+from django.test import Client as DjangoClient
+from django.urls import resolve
 from django_mcpz.oauth.models import AccessToken, Client
 
 from django_trmnl_byos import mcp_tools
@@ -94,12 +95,31 @@ def test_served_at_mcp_without_a_trailing_slash(client):
     assert {tool["name"] for tool in response.json()["result"]["tools"]} == TOOLS
 
 
-def test_the_trailing_slash_is_not_the_mcp_server(client):
-    try:
-        assert resolve("/mcp/").url_name != "mcp"
-    except Resolver404:
-        pass
-    assert mcp_post(client, "tools/list", path="/mcp/").status_code != 200
+def test_the_trailing_slash_is_an_alias_of_mcp(client):
+    assert resolve("/mcp/").url_name == "mcp-slash"
+    response = mcp_post(client, "tools/list", path="/mcp/")
+    assert response.status_code == 200
+    assert {tool["name"] for tool in response.json()["result"]["tools"]} == TOOLS
+
+
+def test_the_trailing_slash_is_not_csrf_checked():
+    client = DjangoClient(enforce_csrf_checks=True)
+    assert mcp_post(client, "tools/list", path="/mcp/").status_code == 200
+
+
+def test_the_slash_gives_the_same_challenge_as_no_slash(client):
+    plain = mcp_post(client, "tools/list", token=None, path="/mcp")
+    slash = mcp_post(client, "tools/list", token=None, path="/mcp/")
+    assert slash.status_code == plain.status_code == 401
+    assert slash["WWW-Authenticate"] == plain["WWW-Authenticate"]
+    assert 'resource_metadata="http://testserver/.well-known/oauth-protected-resource/mcp"' in slash["WWW-Authenticate"]
+
+
+@pytest.mark.parametrize("path", ["/mcp", "/mcp/"])
+def test_an_oauth_token_works_on_both_urls(client, settings, django_user_model, path):
+    settings.MCP_AUTH_TOKEN = ""
+    staff = django_user_model.objects.create_user(username="staff", password="pw", is_staff=True)
+    assert mcp_post(client, "tools/list", token=oauth_token(staff), path=path).status_code == 200
 
 
 @pytest.mark.parametrize("token", [None, "", "wrong"])

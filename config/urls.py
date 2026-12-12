@@ -26,12 +26,14 @@ urlpatterns = [
 
 if settings.MCP_ENABLED:
     from config.mcp import server as mcp_server
+    from config.mcp import server_with_slash as mcp_server_with_slash
 
-    # Exactly /mcp, no trailing slash: it's the URL MCP clients (Claude's connector
-    # among them) call, and a POST can't follow a redirect. Prepended so the app's
-    # root-level routes below can't shadow it.
+    # /mcp is canonical; /mcp/ is an alias that strips the slash (not a redirect: a
+    # POST can't follow one). Prepended so the app's root-level routes below can't
+    # shadow them.
     urlpatterns = [
         path("mcp", mcp_server, name="mcp"),
+        path("mcp/", mcp_server_with_slash, name="mcp-slash"),
         # OAuth for Claude Code, Claude.ai and ChatGPT: the authorization server's
         # endpoints, and its discovery documents under /.well-known/
         path("oauth/", include("django_mcpz.oauth.urls")),

@@ -213,8 +213,8 @@ and `SECRET_KEY` set these. `MCP_ENABLED` and `MCP_AUTH_TOKEN` control the
 
 The `config/` project serves an [MCP](https://modelcontextprotocol.io) server
 at **`/mcp`**, built on [django-mcpz](https://django-mcpz.readthedocs.io/). Use
-that exact URL: there is no trailing slash, and `/mcp/` is not redirected,
-because MCP clients POST and a POST can't follow a redirect.
+that URL. `/mcp/` works too, as an alias that is served directly rather than
+redirected, because MCP clients POST and a POST can't follow a redirect.
 
 | Tool | What it does |
 |------|--------------|
