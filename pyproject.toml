@@ -24,7 +24,7 @@ project = [
 authors = [{ name = "Jeff Triplett", email = "jeff.triplett@gmail.com" }]
 classifiers = [
   "Framework :: Django",
-  "Framework :: Django :: 6.0",
+  "Framework :: Django :: 6.1",
   "Framework :: Django :: 6.1",
   "Programming Language :: Python :: 3"
 ]
@@ -41,7 +41,7 @@ description = "Drive TRMNL e-ink dashboards from Django: BYOS device API, plugin
 license = "MIT"
 name = "django-trmnl-byos"
 readme = "README.md"
-requires-python = ">=3.12"
+requires-python = ">=3.14"
 version = "2026.12.6"
 
 [project.optional-dependencies]
