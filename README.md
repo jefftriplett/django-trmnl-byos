@@ -157,7 +157,8 @@ uv run pytest -m render  # real Chromium renders of OG and TRMNL X
 Django models and forms. The hook checks the whole project and only fails on diagnostics that
 aren't in `ty-baseline.json`, so existing ones are tolerated and new ones are not.
 
-To run it by hand against the local environment:
+To run it by hand against the local environment (run `uv sync` first, so `.venv` exists and
+matches `uv.lock`):
 
 ```sh
 uvx ty@1.0.0 check --python .venv

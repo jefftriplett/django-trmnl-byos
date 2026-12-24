@@ -111,7 +111,7 @@ def render_markup(source, context, engine="django", shared=""):
         shared = TEMPLATE_BLOCK.sub("", shared or "")
         environment = liquid.Environment(loader=liquid.DictLoader(partials))
         variables = {key: value for key, value in context.items() if key != "instance"}
-        return environment.from_string(shared + source).render(**variables)
+        return environment.parse(shared + source).render(variables)
     template = Engine.get_default().from_string((shared or "") + source)
     return template.render(Context(context))
 
