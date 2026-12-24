@@ -150,6 +150,29 @@ uv run pytest            # fast suite (no browser)
 uv run pytest -m render  # real Chromium renders of OG and TRMNL X
 ```
 
+### Type checking
+
+[ty](https://docs.astral.sh/ty/) runs as a prek / pre-commit hook (`just lint`), pinned in
+`.pre-commit-config.yaml`. It isn't a dev dependency, but `django-types` is, so ty understands
+Django models and forms. The hook checks the whole project and only fails on diagnostics that
+aren't in `ty-baseline.json`, so existing ones are tolerated and new ones are not.
+
+To run it by hand against the local environment (run `uv sync` first, so `.venv` exists and
+matches `uv.lock`):
+
+```sh
+uvx ty@1.0.0 check --python .venv
+```
+
+After fixing diagnostics (or bumping the hook's `rev`, which should keep the same version
+as `uvx`), shrink or regenerate the baseline and commit it:
+
+```sh
+uvx ty@1.0.0 check --python .venv --update-baseline
+```
+
+Baselines are a preview feature in ty 1.0 and the file format may change.
+
 ## Fluid mashups
 
 Create a dashboard with layout **Fluid (3 x 3 grid)** and give each cell a

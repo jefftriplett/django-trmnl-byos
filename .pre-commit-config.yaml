@@ -1,3 +1,7 @@
+ci:
+    # ty runs `uv check`, which needs network access and the project environment.
+    skip: [ty]
+
 default_language_version:
     python: python3.14
 
@@ -37,6 +41,11 @@ repos:
     -   id: ruff
         args: [--fix, --exit-non-zero-on-fix]
     -   id: ruff-format
+-   repo: https://github.com/astral-sh/ty-pre-commit
+    rev: v1.0.0
+    hooks:
+    -   id: ty
+        args: [--isolated, --python, "3.14"]
 -   repo: https://github.com/docker-compose-linter/pre-commit-dclint
     rev: v3.1.0
     hooks:

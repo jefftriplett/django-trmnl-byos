@@ -253,6 +253,7 @@ mcp = [
 
 [package.dev-dependencies]
 dev = [
+    { name = "django-types" },
     { name = "pytest" },
     { name = "pytest-django" },
     { name = "python-liquid" },
@@ -286,6 +287,7 @@ provides-extras = ["liquid", "mcp"]
 
 [package.metadata.requires-dev]
 dev = [
+    { name = "django-types", specifier = ">=0.25.0" },
     { name = "pytest", specifier = ">=8" },
     { name = "pytest-django", specifier = ">=4.9" },
     { name = "python-liquid", specifier = ">=2.0" },
@@ -300,6 +302,15 @@ project = [
     { name = "msgspec", specifier = ">=0.19" },
     { name = "psycopg", extras = ["binary"], specifier = ">=3.3.6" },
     { name = "whitenoise", specifier = ">=6.12.0" },
+]
+
+[[package]]
+name = "django-types"
+version = "0.25.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/81/02/9e579f22cf8e1e379fc3af3e824424176bbbac8f001ce6f08cdb015fd9c5/django_types-0.25.0.tar.gz", hash = "sha256:903de19214f34e2cfa206ef65e3e33b930bb96d5cd12b7fed1ec9760939749d1", size = 235807, upload-time = "2026-12-05T21:58:52.135Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/6b/92/cb874974905906c639e0788665f811c1a5a809c112c31f2e1f7497fe7655/django_types-0.25.0-py3-none-any.whl", hash = "sha256:d29e6e8c5e56e2a0708f7dea17707c59c465132e080e94e0ddd80a3f0ed09912", size = 404955, upload-time = "2026-12-05T21:58:50.919Z" },
 ]
 
 [[package]]
