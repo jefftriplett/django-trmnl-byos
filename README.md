@@ -229,7 +229,7 @@ every option and its default.
 
 In the `config/` project, the environment variables `TRMNL_RENDER_INLINE`,
 `TRMNL_BASE_URL`, `PLAYWRIGHT_WS_ENDPOINT`, `TIME_ZONE`, `ALLOWED_HOSTS`,
-and `SECRET_KEY` set these. `MCP_ENABLED` and `MCP_AUTH_TOKEN` control the
+and `SECRET_KEY` set these. `MCP_ENABLED`, `MCP_AUTH_TOKEN` and `MCP_ENABLE_WRITES` control the
 [MCP server](#mcp-server).
 
 ## MCP server
@@ -245,8 +245,16 @@ redirected, because MCP clients POST and a POST can't follow a redirect.
 | `list_dashboards` | Dashboards, the plugin in each cell, and the latest render per profile/orientation |
 | `list_playlists` | Playlists and their items, time windows and weekdays |
 | `list_plugin_instances` / `get_plugin_instance` | Plugin instances, their settings and current data |
-| `update_plugin_data` | Same as posting to the instance's webhook (`replace`, `deep_merge`, `stream`), then queues renders |
-| `queue_render` | Queue a render of a dashboard for every profile that shows it |
+| `update_plugin_data` | Write tool. Same as posting to the instance's webhook (`replace`, `deep_merge`, `stream`), then queues renders |
+| `queue_render` | Write tool. Queue a render of a dashboard for every profile that shows it |
+
+**Writes are off by default.** `update_plugin_data` and `queue_render` change
+data, so the server is read-only until you set `MCP_ENABLE_WRITES=true`. Writes
+need **both** `MCP_ENABLE_WRITES=true` and `MCP_AUTH_TOKEN` set. With either
+missing the two tools are left out of the tool list, a direct call to them is
+refused as an unknown tool, and the project still starts; there is no startup
+error. When writes are on, a staff OAuth token can use them too, as long as
+`MCP_AUTH_TOKEN` is set.
 
 **Who can connect.** Every request needs a credential; there is no open mode.
 
@@ -274,8 +282,21 @@ from django_mcpz.server import MCPServer
 from django_trmnl_byos.mcp_tools import register_tools
 
 server = MCPServer(name="my-trmnl", version="1.0", auth=my_auth)
-register_tools(server)
+register_tools(server)  # read and write tools
 urlpatterns = [path("mcp", server), ...]
+```
+
+`register_tools` registers the write tools unconditionally by default. To gate
+them, pass `write_permission`, a `callable(request) -> bool` that is handed to
+django-mcpz as `permission=` on `update_plugin_data` and `queue_render` only
+(the read tools are never gated). The tools are hidden from `tools/list`, and
+refuse a direct call, whenever it returns false. This project does:
+
+```python
+def writes_enabled(request) -> bool:
+    return settings.MCP_ENABLE_WRITES and bool(settings.MCP_AUTH_TOKEN)
+
+register_tools(server, write_permission=writes_enabled)
 ```
 
 ## Using it in your own project

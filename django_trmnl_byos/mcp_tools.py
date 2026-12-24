@@ -8,6 +8,13 @@ The host project owns the server and its auth; this module only adds tools::
     server = MCPServer(name=..., version=..., auth=...)
     register_tools(server)
 
+Pass ``write_permission`` (a ``callable(request) -> bool``) to gate the two write tools,
+``update_plugin_data`` and ``queue_render``. django-mcpz checks it on every request: when it
+returns false the tools are left out of ``tools/list`` and refuse a direct call. Without it
+the write tools are always available, so the server's auth is their only gate::
+
+    register_tools(server, write_permission=lambda request: settings.MY_WRITES_ENABLED)
+
 Requires ``django-mcpz`` (and its ``msgspec``). Updating plugin data goes through
 ``services.update_merge_variables``, the same code as the webhook at
 ``/api/custom_plugins/<uuid>``, so both paths merge, validate and queue renders
@@ -15,6 +22,7 @@ identically.
 """
 
 import uuid
+from collections.abc import Callable
 from typing import Annotated, Any, Literal
 
 import msgspec
@@ -103,8 +111,12 @@ class DashboardParams(msgspec.Struct, kw_only=True):
     dashboard_id: Annotated[int, msgspec.Meta(description="The dashboard's id, from list_dashboards.")]
 
 
-def register_tools(server) -> None:
-    """Register the TRMNL tools on a django-mcpz ``server``."""
+def register_tools(server, *, write_permission: Callable[[HttpRequest], bool] | None = None) -> None:
+    """Register the TRMNL tools on a django-mcpz ``server``.
+
+    ``write_permission``, if given, is passed as ``permission=`` to the write tools
+    (``update_plugin_data`` and ``queue_render``); the read tools are never gated.
+    """
 
     @server.tool(
         description=(
@@ -264,6 +276,7 @@ def register_tools(server) -> None:
         ),
         read_only=False,
         destructive=True,
+        permission=write_permission,
     )
     def update_plugin_data(request: HttpRequest, params: UpdatePluginDataParams) -> dict:
         instance = _get_instance(params.instance)
@@ -286,6 +299,7 @@ def register_tools(server) -> None:
         read_only=False,
         destructive=False,
         idempotent=True,
+        permission=write_permission,
     )
     def queue_render(request: HttpRequest, params: DashboardParams) -> dict:
         dashboard = Dashboard.objects.filter(pk=params.dashboard_id).first()

@@ -12,6 +12,10 @@ no open mode:
   Claude.ai, ChatGPT).
 
 An empty ``MCP_AUTH_TOKEN`` turns the shared token off; it never opens the endpoint.
+
+The write tools (``update_plugin_data`` and ``queue_render``) are off by default. They need
+both ``MCP_ENABLE_WRITES`` and ``MCP_AUTH_TOKEN``; with either missing they are hidden from
+``tools/list`` and refuse a direct call, and the project still starts.
 """
 
 import secrets
@@ -51,21 +55,38 @@ def mcp_auth(request: HttpRequest) -> HttpResponse | None:
     return None
 
 
+def writes_enabled(request: HttpRequest | None = None) -> bool:
+    """Whether the write tools are on: ``MCP_ENABLE_WRITES`` and a shared ``MCP_AUTH_TOKEN``."""
+    return settings.MCP_ENABLE_WRITES and bool(settings.MCP_AUTH_TOKEN)
+
+
+def server_instructions(writes: bool) -> str:
+    """The instructions sent to clients, which only mention the write tools when they are on."""
+    reads = (
+        "list_devices shows each device's telemetry and the render it is showing; list_dashboards "
+        "and list_playlists show what devices display; list_plugin_instances and get_plugin_instance "
+        "show each plugin's settings and data. "
+    )
+    if not writes:
+        return "Read a TRMNL e-ink setup. " + reads + "This server is read-only: it cannot change plugin data."
+    return (
+        "Read and manage a TRMNL e-ink setup. "
+        + reads
+        + "To change what a dashboard shows, call update_plugin_data on the plugin instance (the same "
+        "as posting to its webhook); that queues a re-render. queue_render re-renders a dashboard on "
+        "demand. Renders run on a background worker, so check list_dashboards for the new image."
+    )
+
+
 server = MCPServer(
     name="django-trmnl-byos",
     title="TRMNL",
     version=__version__,
-    instructions=(
-        "Read and manage a TRMNL e-ink setup. list_devices shows each device's telemetry and the "
-        "render it is showing; list_dashboards and list_playlists show what devices display. To "
-        "change what a dashboard shows, find the plugin instance with list_plugin_instances and "
-        "call update_plugin_data (the same as posting to its webhook); that queues a re-render. "
-        "queue_render re-renders a dashboard on demand. Renders run on a background worker, so "
-        "check list_dashboards for the new image."
-    ),
+    # Read when this module loads, so it follows the settings the process started with.
+    instructions=server_instructions(writes_enabled()),
     auth=mcp_auth,
 )
-register_tools(server)
+register_tools(server, write_permission=writes_enabled)
 
 
 @csrf_exempt

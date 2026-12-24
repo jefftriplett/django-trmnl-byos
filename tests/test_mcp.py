@@ -6,6 +6,7 @@ import typing
 
 import pytest
 from django.test import Client as DjangoClient
+from django.test import RequestFactory
 from django.urls import resolve
 from django_mcpz.oauth.models import AccessToken, Client
 
@@ -30,9 +31,13 @@ TOOLS = {
 }
 
 
+WRITE_TOOLS = {"update_plugin_data", "queue_render"}
+
+
 @pytest.fixture(autouse=True)
 def shared_token(settings):
     settings.MCP_AUTH_TOKEN = TOKEN
+    settings.MCP_ENABLE_WRITES = True
 
 
 @pytest.fixture
@@ -160,6 +165,93 @@ def test_tool_annotations(client):
     for name in ("list_devices", "list_dashboards", "list_playlists", "list_plugin_instances", "get_plugin_instance"):
         assert tools[name]["annotations"] == {"readOnlyHint": True}, name
     assert tools["update_plugin_data"]["annotations"]["destructiveHint"] is True
+
+
+# --- write gate ----------------------------------------------------------------------
+
+
+def tool_names(client):
+    return {tool["name"] for tool in mcp_post(client, "tools/list").json()["result"]["tools"]}
+
+
+@pytest.mark.parametrize(
+    ("enable_writes", "auth_token"),
+    [(False, TOKEN), (False, ""), (True, "")],
+    ids=["writes-off", "writes-off-no-token", "writes-on-no-token"],
+)
+def test_write_tools_are_hidden_and_refuse_calls_unless_both_settings_are_set(
+    client, settings, django_user_model, single, queued, enable_writes, auth_token
+):
+    settings.MCP_ENABLE_WRITES = enable_writes
+    settings.MCP_AUTH_TOKEN = auth_token
+    # With no shared token, a staff OAuth token is the way in.
+    staff = django_user_model.objects.create_user(username="staff", password="pw", is_staff=True)
+    token = oauth_token(staff)
+
+    def post(method, params=None):
+        return mcp_post(client, method, params, token=token)
+
+    listed = {tool["name"] for tool in post("tools/list").json()["result"]["tools"]}
+    assert listed == TOOLS - WRITE_TOOLS
+
+    attempts = {
+        "update_plugin_data": {"instance": "Note", "merge_variables": {"a": 1}},
+        "queue_render": {"dashboard_id": single.pk},
+    }
+    for name, arguments in attempts.items():
+        response = post("tools/call", {"name": name, "arguments": arguments})
+        assert response.json()["error"]["message"] == f"Unknown tool: {name!r}", name
+    assert queued == []
+
+
+def test_a_project_with_writes_on_and_no_token_still_starts(settings):
+    """No startup check: the write tools just stay off."""
+    from django.core.checks import run_checks
+
+    from config import mcp as project_mcp
+
+    settings.MCP_ENABLE_WRITES = True
+    settings.MCP_AUTH_TOKEN = ""
+    assert project_mcp.writes_enabled() is False
+    assert not [message for message in run_checks() if "MCP" in message.msg]
+
+
+def test_read_tools_work_while_writes_are_off(client, settings, single):
+    settings.MCP_ENABLE_WRITES = False
+    assert call(client, "list_dashboards")["dashboards"][0]["name"] == single.name
+
+
+def test_write_tools_are_listed_when_both_settings_are_set(client):
+    assert tool_names(client) == TOOLS
+
+
+def test_instructions_only_promise_the_write_tools_when_they_are_on():
+    from config.mcp import server_instructions
+
+    on, off = server_instructions(True), server_instructions(False)
+    assert all(name in on for name in WRITE_TOOLS)
+    assert not any(name in off for name in WRITE_TOOLS)
+    assert "read-only" in off
+
+
+def test_register_tools_without_a_permission_registers_the_write_tools(client, django_user_model):
+    from django_mcpz.server import MCPServer
+
+    server = MCPServer(name="other", version="1", auth=lambda request: None)
+    mcp_tools.register_tools(server)
+    request = RequestFactory().post("/mcp")
+    names = {tool.name for tool in server._tools.values() if tool.permitted(request)}
+    assert WRITE_TOOLS <= names
+
+
+def test_register_tools_passes_write_permission_to_the_write_tools_only():
+    from django_mcpz.server import MCPServer
+
+    server = MCPServer(name="other", version="1", auth=lambda request: None)
+    mcp_tools.register_tools(server, write_permission=lambda request: False)
+    request = RequestFactory().post("/mcp")
+    names = {tool.name for tool in server._tools.values() if tool.permitted(request)}
+    assert names == TOOLS - WRITE_TOOLS
 
 
 def test_merge_strategy_enum_matches_the_service():

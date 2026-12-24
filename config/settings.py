@@ -182,6 +182,9 @@ MCP_ENABLED = env.bool("MCP_ENABLED", default=True)
 # through OAuth instead (Claude Code, Claude.ai, ChatGPT).
 # Generate one with: python -c "import secrets; print(secrets.token_urlsafe(32))"
 MCP_AUTH_TOKEN = env.str("MCP_AUTH_TOKEN", default="")
+# The write tools (update_plugin_data, queue_render) are off by default, so the server is
+# read-only. They need this on *and* MCP_AUTH_TOKEN set; without the token they stay off.
+MCP_ENABLE_WRITES = env.bool("MCP_ENABLE_WRITES", default=False)
 
 # The OAuth consent page asks staff to log in; this project's login is the admin's.
 LOGIN_URL = "admin:login"
