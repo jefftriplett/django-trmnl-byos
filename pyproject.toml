@@ -43,7 +43,7 @@ license = "MIT"
 name = "django-trmnl-byos"
 readme = "README.md"
 requires-python = ">=3.14"
-version = "2026.12.7"
+version = "2026.12.8"
 
 [project.optional-dependencies]
 liquid = ["python-liquid>=2.0"]
@@ -53,7 +53,7 @@ mcp = ["django-mcpz>=1.0.5", "msgspec>=0.19"]
 [tool.bumpver]
 commit = true
 commit_message = ":bookmark: bump version {old_version} -> {new_version}"
-current_version = "2026.12.7"
+current_version = "2026.12.8"
 push = false  # disabled for GitHub Actions
 tag = true
 version_pattern = "YYYY.MM.INC1"
