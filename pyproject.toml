@@ -4,6 +4,7 @@ requires = ["hatchling"]
 
 [dependency-groups]
 dev = [
+  "django-types>=0.25.0",
   "pytest>=8",
   "pytest-django>=4.9",
   "python-liquid>=2.0"
@@ -106,6 +107,9 @@ dummy-variable-rgx = "^(_+|(_+[a-zA-Z0-9_]*[a-zA-Z0-9]+?))$"
 fixable = ["A", "B", "C", "D", "E", "F"]
 ignore = ["E501", "E741"]
 select = ["E", "F"]
+
+[tool.ty]
+baseline = "ty-baseline.json"
 
 [tool.uv]
 # The project's (config/) dependencies install by default for local development.
